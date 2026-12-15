@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Übersicht Einladungen</title>
+<meta name="claude:search" content="Passwortgeschützte Übersicht aller persönlichen Einladungslinks einer Hochzeitswebsite. Nach dem Passwort erscheint eine Liste der Einladungen mit Namen, Link und Kopier-Buttons für Link und Nachricht. Creme-Hintergrund mit Terrakotta-Akzenten.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhiges Arbeitswerkzeug im Stil der Einladung
+   IDEA: eine Gästeliste wie eine Kartei
+   PICTURE: die Liste selbst
+   COLOUR and TYPE: Creme, Salbei, Terrakotta; Cormorant Garamond + Figtree
+   LAYOUT: eine Spalte, oben Kennzahlen und Suche */
+:root{color-scheme:light;--bg:#f4f1ea;--ink:#2c3330;--sage:#6f7a65;--terra:#c1604f;--line:#ddd7c9;--card:#fffdf8}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;margin:0;line-height:1.1}
+.wrap{max-width:820px;margin:0 auto;padding:clamp(24px,5vw,56px) max(5vw,16px)}
+h1{color:var(--terra);font-size:clamp(34px,6vw,48px);text-transform:uppercase;letter-spacing:.06em}
+.sub{color:var(--sage);text-transform:uppercase;letter-spacing:.24em;font-family:"Cormorant Garamond",Georgia,serif;font-size:18px}
+.btn{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--terra);color:#fff;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--terra);border:1px solid var(--terra)}
+input{font:inherit;font-size:16px;min-height:46px;padding:10px 16px;border-radius:999px;border:1px solid #cfc7b4;background:#fffefb;color:var(--ink)}
+:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<style>
+#lock{min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center}
+#lock form{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:22px}
+#lock input{flex:1 1 200px;text-align:center}
+.err{color:var(--terra);min-height:1.5em;margin-top:10px}
+</style>
+<div id="lock">
+  <div style="width:min(420px,100%)">
+    <div class="sub">Leonie &amp; Paul</div>
+    <h1 style="margin-top:10px">Übersicht</h1>
+    <form id="lf"><label for="pw" style="position:absolute;left:-9999px">Passwort</label><input id="pw" type="password" placeholder="Passwort" autocomplete="current-password"><button class="btn" type="submit" id="go">Öffnen</button></form>
+    <div class="err" id="err" role="alert"></div>
+  </div>
+</div>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stats b{display:block;white-space:nowrap;font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(26px,7vw,36px);color:var(--terra);font-weight:500;line-height:1}
+.stats span{font-size:13px;color:var(--sage)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.tools input{flex:1 1 220px}
+.note{font-size:14px;color:#6b716b;margin:0 0 16px}
+.inv{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px;display:grid;gap:8px}
+.inv .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.inv h2{font-size:24px;font-weight:600}
+.inv .grp{font-size:13px;color:var(--sage)}
+.inv .who{color:#555}
+.inv code{font-size:14px;background:#f3ece1;padding:4px 8px;border-radius:8px;overflow-wrap:anywhere}
+.inv .acts{display:flex;gap:8px;flex-wrap:wrap}
+.inv .acts a{display:inline-flex;align-items:center;text-decoration:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+<main id="app" class="wrap" hidden>
+  <div class="sub">Leonie &amp; Paul</div>
+  <h1>Einladungen</h1>
+  <div class="stats"><div><b id="sInv">–</b><span>Einladungen</span></div><div><b id="sPpl">–</b><span>Personen</span></div><div><b id="sFam">–</b><span>Familie / Freunde</span></div></div>
+  <div class="tools"><input id="q" type="search" placeholder="Name suchen" aria-label="Name suchen"></div>
+  <p class="note">Zu- und Absagen stehen im Google Sheet „Status“. „Nachricht kopieren“ kopiert einen kurzen Text mit Link, den ihr in WhatsApp oder eine Mail einfügen könnt.</p>
+  <div id="list"></div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let DATA = [];
+  const msg = inv => (inv.people.length === 1
+    ? `Hallo ${inv.people[0]}! Hier ist deine persönliche Einladung zu unserer Hochzeit – wir würden uns riesig freuen, wenn du dabei bist: ${inv.url}`
+    : `Hallo ${inv.people.join(', ').replace(/, ([^,]*)$/, ' und $1')}! Hier ist Eure persönliche Einladung zu unserer Hochzeit – wir würden uns riesig freuen, wenn Ihr dabei seid: ${inv.url}`) + '\nLiebe Grüsse, Leonie & Paul';
+  function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 1600); }
+  async function copy(text, what) {
+    try { await navigator.clipboard.writeText(text); toast(what + ' kopiert'); }
+    catch (e) { prompt('Kopieren:', text); }
+  }
+  function render() {
+    const q = $('q').value.trim().toLowerCase();
+    const rows = DATA.filter(i => !q || (i.title + ' ' + i.people.join(' ')).toLowerCase().includes(q));
+    $('list').innerHTML = rows.map(i => `<article class="inv">
+      <div class="top"><h2>${i.nr}. ${esc(i.title)}</h2><span class="grp">${esc(i.group)} · ${i.people.length} ${i.people.length === 1 ? 'Person' : 'Personen'}</span></div>
+      <div class="who">${esc(i.people.join(', '))}</div>
+      <code>${esc(i.url)}</code>
+      <div class="acts">
+        <button class="btn" type="button" data-a="link" data-nr="${i.nr}">Link kopieren</button>
+        <button class="btn ghost" type="button" data-a="msg" data-nr="${i.nr}">Nachricht kopieren</button>
+        <a class="btn ghost" href="https://wa.me/?text=${encodeURIComponent(msg(i))}" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn ghost" href="${esc(i.url)}" target="_blank" rel="noopener">Ansehen</a>
+      </div></article>`).join('') || '<p class="note">Keine Treffer.</p>';
+  }
+  $('list').addEventListener('click', e => {
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    const inv = DATA.find(i => i.nr === +b.dataset.nr);
+    b.dataset.a === 'link' ? copy(inv.url, 'Link') : copy(msg(inv), 'Nachricht');
+  });
+  $('q').addEventListener('input', render);
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  $('lf').addEventListener('submit', async e => {
+    e.preventDefault();
+    $('go').disabled = true; $('go').textContent = 'Prüfe …'; $('err').textContent = '';
+    try {
+      const j = await (await fetch('admin.json', { cache: 'no-store' })).json();
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode($('pw').value), 'PBKDF2', false, ['deriveKey']);
+      const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(j.s), iterations: j.i, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      const raw = b64(j.d);
+      DATA = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(0, 12) }, key, raw.slice(12))));
+      $('lock').hidden = true; $('app').hidden = false;
+      $('sInv').textContent = DATA.length;
+      $('sPpl').textContent = DATA.reduce((n, i) => n + i.people.length, 0);
+      const fam = DATA.filter(i => i.group === 'Familie');
+      $('sFam').textContent = fam.reduce((n, i) => n + i.people.length, 0) + ' / ' + DATA.filter(i => i.group !== 'Familie').reduce((n, i) => n + i.people.length, 0);
+      render();
+    } catch (x) {
+      $('err').textContent = 'Das Passwort stimmt nicht.';
+    }
+    $('go').disabled = false; $('go').textContent = 'Öffnen';
+  });
+}
+</script>
+</body>
+</html>

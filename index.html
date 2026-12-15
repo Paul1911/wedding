@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Leonie &amp; Paul</title>
+<meta name="claude:search" content="Entwurf einer persönlichen Hochzeitswebsite, die über einen individuellen Einladungslink öffnet, mit Datum, Ort, Unterkunftsempfehlungen und einem Zu- oder Absage-Formular. Aquarell-Wildblumen auf Creme wie eine gedruckte Save-the-Date-Karte, dazu eine illustrierte Seelandschaft in der Abenddämmerung. Bei einer Zusage regnet es Konfetti, bei einer Absage wird die Seite dunkler, es regnet und die Blumen welken. Mit Countdown bis zum Hochzeitstag. Umschaltbar zwischen Deutsch, Englisch und Schweizerdeutsch per Flagge. Auch: Wedding Website, RSVP-Seite, Hochzeitshomepage.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Sacramento&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, elegant, verspielt an den richtigen Stellen
+   IDEA: die Save-the-Date-Karte wird zur Website – Creme-Papier, Aquarell-Wildblumen, Terrakotta-Versalien
+   PICTURE: Blumenecken wie auf der Karte; oben eine Abendszene am See
+   COLOUR and TYPE: Creme #f4f1ea, Salbei #6f7a65, Terrakotta #c1604f, Seegrün #17383f; Cormorant Garamond + Sacramento + Figtree
+   LAYOUT: Karte als Passwortseite, danach Kopfbild, ruhige Spalte, Formular zwischen Blumen */
+:root{color-scheme:light;--bg:#f4f1ea;--ink:#2c3330;--sage:#6f7a65;--terra:#c1604f;--lake:#17383f;--ivory:#f7f2e6;--line:#ddd7c9;--card:#fffdf8}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:24px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px}
+.spaced{font-family:"Cormorant Garamond",Georgia,serif;text-transform:uppercase;letter-spacing:.28em;color:var(--sage);font-size:clamp(17px,2.4vw,22px)}
+.script{font-family:Sacramento,cursive;text-transform:none;letter-spacing:0;color:var(--sage);font-weight:400}
+.band{padding:clamp(40px,6vw,84px) max(6vw,28px)}
+.wrap{max-width:760px;margin:0 auto}
+.muted{color:#6b716b}
+.btn{font:inherit;font-weight:600;font-size:16px;min-height:48px;padding:0 24px;border-radius:999px;border:0;background:var(--terra);color:#fff;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}.btn:disabled{opacity:.6;cursor:wait}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+.heart{display:flex;align-items:center;justify-content:center;gap:14px;color:var(--sage);margin:22px auto}
+.heart i{display:block;width:clamp(60px,14vw,120px);height:1px;background:currentColor;opacity:.7}
+.ph{background:#f6e1d7;border-radius:4px;padding:0 4px}
+.flower{position:absolute;pointer-events:none;user-select:none;height:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+#lang{position:fixed;top:12px;right:12px;z-index:55;display:flex;gap:4px;padding:4px;border-radius:999px;background:#fffdf8e6;border:1px solid var(--line);box-shadow:0 2px 10px #0000001a}
+#lang button{width:44px;height:36px;display:grid;place-items:center;border:0;border-radius:999px;background:transparent;cursor:pointer;padding:0;opacity:.55;transition:opacity .2s,background .2s}
+#lang button[aria-pressed=true]{opacity:1;background:#f3e2d9}
+#lang svg{width:26px;height:18px;border-radius:3px;box-shadow:0 0 0 1px #0000001f;display:block}
+</style>
+<div id="lang" role="group" aria-label="Sprache / Language">
+  <button type="button" data-l="de" aria-label="Deutsch" title="Deutsch"><svg viewBox="0 0 5 3"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#dd0000"/><rect y="2" width="5" height="1" fill="#ffce00"/></svg></button>
+  <button type="button" data-l="en" aria-label="English" title="English"><svg viewBox="0 0 60 30"><clipPath id="ukc"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><rect width="60" height="30" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#ukc)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg></button>
+  <button type="button" data-l="ch" aria-label="Schwiizerdütsch" title="Schwiizerdütsch"><svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#d52b1e"/><path d="M13 4h4v4h4v4h-4v4h-4v-4H9V8h4z" fill="#fff"/></svg></button>
+</div>
+
+<!-- ===== Passwortseite im Stil der Save-the-Date-Karte ===== -->
+<style>
+#gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:24px;overflow:hidden}
+#gate[hidden]{display:none}
+#gate .f1{top:0;left:0;width:clamp(190px,50vw,420px)}
+#gate .f2{bottom:0;right:0;width:clamp(190px,50vw,420px)}
+.gbox{position:relative;width:min(420px,100%);text-align:center}
+.gbox .big{font-family:"Cormorant Garamond",Georgia,serif;color:var(--terra);font-size:clamp(54px,13vw,92px);line-height:.95;letter-spacing:.05em;text-transform:uppercase;margin:18px 0 0}
+.gbox .big .script{display:block;font-size:.62em;line-height:1;margin:2px 0 6px}
+.gbox .date{font-family:"Cormorant Garamond",Georgia,serif;color:var(--sage);font-size:clamp(24px,5vw,32px);letter-spacing:.14em}
+.gbox form{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.gbox input{flex:1 1 190px;font:inherit;font-size:16px;padding:12px 18px;border-radius:999px;border:1px solid #cfc7b4;background:#fffdf8cc;color:var(--ink);min-height:48px;text-align:center}
+.gbox button{flex:1 1 110px}
+.err{color:var(--terra);min-height:1.6em;margin-top:10px;font-size:15px}
+.names{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:clamp(21px,4.6vw,26px);line-height:1.35;color:var(--ink);margin:22px 0 22px;text-wrap:balance}
+.gnote{color:#6b716b;margin:22px 0 0;font-size:16px}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+</style>
+<div id="gate">
+  <img class="flower f1" src="blumen-oben.webp" alt="">
+  <img class="flower f2" src="blumen-unten.webp" alt="">
+  <div class="gbox">
+    <div class="spaced">Leonie &amp; Paul</div>
+    <p class="big" data-t="gBig">Schön<span class="script">dass Ihr</span>da seid</p>
+    <div class="heart"><i></i><svg width="22" height="20" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20S2 13.5 2 7.2A5 5 0 0 1 12 5a5 5 0 0 1 10 2.2C22 13.5 12 20 12 20Z"/></svg><i></i></div>
+    <div class="date" id="gDate"></div>
+    <div id="greet" hidden>
+      <p class="names" id="names"></p>
+      <button class="btn" type="button" id="enter" data-t="enter">Zur Einladung</button>
+    </div>
+    <div id="nocode" hidden>
+      <p class="gnote" data-t="gNote">Bitte öffne die Seite über den persönlichen Link aus unserer Nachricht.</p>
+      <form id="gform" autocomplete="off">
+        <label for="pw" style="position:absolute;left:-9999px" data-t="codeP">Einladungscode</label>
+        <input id="pw" type="text" placeholder="Einladungscode" data-tp="codeP" autocapitalize="none" spellcheck="false">
+        <button class="btn" type="submit" data-t="go">Weiter</button>
+      </form>
+    </div>
+    <div class="err" id="gerr" role="alert"></div>
+  </div>
+</div>
+
+<div id="dim"></div>
+<div id="private"></div>
+
+<script src="confetti.js"></script>
+<script>
+{
+  /* Adresse des Google-Apps-Script hier eintragen. Leer = Vorschau, es wird nichts gespeichert. */
+  const ENDPOINT = '';
+
+  const COLORS = ['#e98aa4','#f39a3d','#4f6fc4','#f5c93a','#9a7fc4','#ffffff','#c1604f'];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let fire = null;
+  if (window.confetti && !calm) {
+    const cv = document.createElement('canvas');
+    cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60';
+    document.body.appendChild(cv);
+    fire = window.confetti.create(cv, { resize: true, useWorker: false });
+  }
+  let clearT;
+  const boom = (o) => {
+    if (!fire) return;
+    fire(Object.assign({ colors: COLORS, ticks: 260 }, o));
+    clearTimeout(clearT); clearT = setTimeout(() => fire.reset(), 6000);
+  };
+  const $ = id => document.getElementById(id);
+
+  /* ---- Sprachen ---- */
+  const T = {
+    "de": {
+      "gBig": "Schön<span class=\"script\">dass Ihr</span>da seid",
+      "pw": "Passwort",
+      "go": "Weiter",
+      "pwErr": "Diesen Code kennen wir leider nicht.",
+      "gBig_du": "Schön<span class=\"script\">dass du</span>da bist",
+      "gBig_ihr": "Schön<span class=\"script\">dass Ihr</span>da seid",
+      "enter": "Zur Einladung",
+      "codeP": "Einladungscode",
+      "gNote": "Bitte öffne die Seite über den persönlichen Link aus unserer Nachricht – oder gib hier deinen Code ein."
+    },
+    "en": {
+      "gBig": "Welcome<span class=\"script\">to our</span>wedding",
+      "pw": "Password",
+      "go": "Continue",
+      "pwErr": "Sorry, we don’t recognise that code.",
+      "gBig_du": "Welcome<span class=\"script\">to our</span>wedding",
+      "gBig_ihr": "Welcome<span class=\"script\">to our</span>wedding",
+      "enter": "Open invitation",
+      "codeP": "Invitation code",
+      "gNote": "Please open this page via the personal link in our message – or enter your code here."
+    },
+    "ch": {
+      "gBig": "Schön<span class=\"script\">dass ihr</span>da sind",
+      "pw": "Passwort",
+      "go": "Wiiter",
+      "pwErr": "De Code kenned mir leider nöd.",
+      "gBig_du": "Schön<span class=\"script\">dass du</span>da bisch",
+      "gBig_ihr": "Schön<span class=\"script\">dass ihr</span>da sind",
+      "enter": "Zur Iiladig",
+      "codeP": "Iiladigscode",
+      "gNote": "Bitte mach d’Siite über de persönlichi Link us eusere Nachricht uf – oder gib da din Code ii."
+    }
+  };
+  const langStore = { get(){ try { return localStorage.getItem('lp-lang') } catch(e){ return null } }, set(v){ try { localStorage.setItem('lp-lang', v) } catch(e){} } };
+  let L = langStore.get();
+  if (!T[L]) L = /^de-CH/i.test(navigator.language) ? 'ch' : /^de/i.test(navigator.language) ? 'de' : (navigator.language ? 'en' : 'de');
+  let FORM = 'ihr', INV = null, CONTENT = null, form = null, onLang = null;
+  const t = k => T[L][k + '_' + FORM] ?? T[L][k] ?? T.de[k + '_' + FORM] ?? T.de[k];
+  function applyLang(l) {
+    L = l; langStore.set(l);
+    document.documentElement.lang = l === 'en' ? 'en' : l === 'ch' ? 'gsw' : 'de';
+    document.querySelectorAll('[data-t]').forEach(el => { el.innerHTML = t(el.dataset.t); });
+    document.querySelectorAll('[data-tp]').forEach(el => { el.placeholder = t(el.dataset.tp); });
+    document.querySelectorAll('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+    renderInvite(); if (onLang) onLang();
+  }
+  document.querySelectorAll('#lang button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.l)));
+
+  /* ---- Persönliche Einladung ---- */
+  /* Adresse des Google-Apps-Script steht oben in ENDPOINT. */
+  const gate = $('gate');
+  const enc = x => new TextEncoder().encode(x);
+  const sha = async x => [...new Uint8Array(await crypto.subtle.digest('SHA-256', enc(x)))].map(v => v.toString(16).padStart(2, '0')).join('');
+  const unb64 = v => Uint8Array.from(atob(v), ch => ch.charCodeAt(0));
+  async function openBox(keyBytes, data) {
+    const raw = unb64(data);
+    const key = await crypto.subtle.importKey('raw', keyBytes, 'AES-GCM', false, ['decrypt']);
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(0, 12) }, key, raw.slice(12))));
+  }
+  async function loadContent() {
+    try {
+      const r = await fetch('c.json', { cache: 'no-store' });
+      return r.ok ? await openBox(unb64(INV.k), (await r.json()).d) : null;
+    } catch (x) { return null; }
+  }
+  async function loadInvite(c) {
+    if (!/^[a-z0-9]{6,20}$/.test(c)) return null;
+    try {
+      const id = (await sha('lp-id|' + c)).slice(0, 16);
+      const r = await fetch('e/' + id + '.json', { cache: 'no-store' });
+      if (!r.ok) return null;
+      const inv = await openBox(await crypto.subtle.digest('SHA-256', enc('lp-key|' + c)), (await r.json()).d);
+      return Object.assign(inv, { id, code: c });
+    } catch (x) { return null; }
+  }
+  const esc = v => String(v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  function salutation() {
+    if (!INV) return '';
+    const ps = INV.p;
+    if (L === 'en') {
+      const n = ps.map(p => p.n);
+      return 'Dear ' + (n.length > 1 ? n.slice(0, -1).join(', ') + ' & ' + n[n.length - 1] : n[0]) + ',';
+    }
+    const txt = ps.map(p => t(p.g === 'w' ? 'sal_w' : 'sal_m') + ' ' + p.n).join(', ') + ',';
+    return txt.charAt(0).toUpperCase() + txt.slice(1);
+  }
+  function renderInvite() {
+    if (!INV) return;
+    $('names').textContent = salutation();
+    if (!$('people')) return;
+    const box = $('people'), keep = {};
+    box.querySelectorAll('input:checked').forEach(i => { keep[i.name] = i.value; });
+    const single = INV.p.length === 1;
+    box.classList.toggle('many', !single);
+    box.innerHTML = INV.p.map((p, i) => `<div class="prow">${single ? '' : `<span class="pname">${esc(p.n)}</span>`}
+      <div class="choice"><label><input type="radio" name="p${i}" value="ja"> <span>${single ? t('yes') : t('yesS')}</span></label>
+      <label><input type="radio" name="p${i}" value="nein"> <span>${single ? t('no') : t('noS')}</span></label></div></div>`).join('');
+    Object.entries(keep).forEach(([n, v]) => { const el = box.querySelector(`input[name="${n}"][value="${v}"]`); if (el) el.checked = true; });
+  }
+  async function prefill() {
+    if (!ENDPOINT || !INV) return;
+    try {
+      const r = await fetch(ENDPOINT + '?id=' + INV.id + '&code=' + INV.code);
+      const j = await r.json();
+      if (!j.ok) return;
+      INV.p.forEach((p, i) => { const v = j.answers[p.n]; const el = v && document.querySelector(`#people input[name="p${i}"][value="${v}"]`); if (el) el.checked = true; });
+      if (j.email && !form.email.value) form.email.value = j.email;
+      if (j.notes && !form.anmerkungen.value) form.anmerkungen.value = j.notes;
+    } catch (x) {}
+  }
+  async function start() {
+    const c = decodeURIComponent(location.hash.slice(1)).trim().toLowerCase();
+    INV = c ? await loadInvite(c) : null;
+    if (INV && !CONTENT) {
+      CONTENT = await loadContent();
+      if (CONTENT) {
+        for (const l of Object.keys(CONTENT.T)) Object.assign(T[l], CONTENT.T[l]);
+        $('private').innerHTML = CONTENT.html;
+        $('gDate').textContent = CONTENT.gateDate;
+        initMain();
+      } else INV = null;
+    }
+    if (INV) {
+      FORM = INV.t;
+      $('nocode').hidden = true; $('greet').hidden = false; $('gerr').textContent = '';
+      applyLang(L);
+      prefill();
+    } else {
+      $('greet').hidden = true; $('nocode').hidden = false;
+      if (c) $('gerr').textContent = t('pwErr');
+    }
+  }
+  $('enter').addEventListener('click', () => {
+    boom({ particleCount: 80, spread: 90, origin: { y: .6 } });
+    setTimeout(() => { gate.hidden = true; }, 350);
+  });
+  $('gform').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = $('pw').value.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (location.hash.slice(1) === v) start(); else location.hash = v;
+    const b = $('gform'); b.classList.remove('shake'); void b.offsetWidth;
+    setTimeout(() => { if (!INV) b.classList.add('shake'); }, 600);
+  });
+  addEventListener('hashchange', () => { gate.hidden = false; start(); });
+
+  /* ---- Alles im verschlüsselten Inhalt ---- */
+  function initMain() {
+  /* ---- Regenwolke ---- */
+  const cloudSVG = cls => `<svg class="${cls}" viewBox="0 0 120 90" aria-hidden="true">
+    <g fill="#9aa1a3"><circle cx="40" cy="34" r="20"/><circle cx="66" cy="26" r="24"/><circle cx="88" cy="38" r="16"/><rect x="24" y="34" width="80" height="20" rx="10"/></g>
+    <g stroke="#7b93b8" stroke-width="3" stroke-linecap="round">
+      <path class="drop" d="M40 62v8"/><path class="drop" style="animation-delay:.3s" d="M58 60v8"/><path class="drop" style="animation-delay:.6s" d="M76 62v8"/><path class="drop" style="animation-delay:.45s" d="M92 58v8"/>
+    </g></svg>`;
+
+  /* ---- Auswahl Ja / Nein ---- */
+  form = $('rform');
+  form.addEventListener('change', e => {
+    if (!/^p\d+$/.test(e.target.name)) return;
+    const yes = e.target.value === 'ja';
+    const lab = e.target.closest('label');
+    if (yes) { cheerUp(); party(); }
+    else {
+      lab.classList.remove('wobble'); void lab.offsetWidth; lab.classList.add('wobble');
+      sadness(4500);
+    }
+  });
+
+  /* ---- Grosse Effekte nach dem Absenden ---- */
+  function party() {
+    let n = 0;
+    const iv = setInterval(() => {
+      boom({ particleCount: 14, angle: 60, spread: 60, startVelocity: 62, origin: { x: 0, y: .9 } });
+      boom({ particleCount: 14, angle: 120, spread: 60, startVelocity: 62, origin: { x: 1, y: .9 } });
+      if (++n > 9) clearInterval(iv);
+    }, 140);
+    setTimeout(() => boom({ particleCount: 140, spread: 110, startVelocity: 45, origin: { y: .45 }, shapes: ['circle','square'], scalar: 1.1 }), 500);
+  }
+  const dim = $('dim');
+  const wilters = document.querySelectorAll('#rsvp .flower');
+  let rainStop = null;
+  function rain(ms) {
+    if (rainStop) rainStop();
+    const c = document.createElement('canvas'); c.id = 'rain'; document.body.appendChild(c);
+    const x = c.getContext('2d');
+    const fit = () => { c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio; };
+    fit(); addEventListener('resize', fit);
+    const drops = Array.from({ length: 140 }, () => ({ x: Math.random(), y: Math.random() * -1, v: .9 + Math.random() * .8, l: 10 + Math.random() * 14 }));
+    const t0 = performance.now(); let raf, alive = true;
+    const tick = t => {
+      const age = Math.max(0, t - t0), W = c.width, H = c.height, k = devicePixelRatio;
+      const fade = age > ms ? Math.max(0, 1 - (age - ms) / 1500) : Math.min(1, age / 600);
+      x.clearRect(0, 0, W, H);
+      x.strokeStyle = 'rgba(190,210,230,' + (.55 * fade) + ')'; x.lineWidth = 1.4 * k; x.lineCap = 'round';
+      x.beginPath();
+      for (const d of drops) {
+        d.y += d.v * 0.018; if (d.y > 1.05) { d.y = -.05; d.x = Math.random(); }
+        const px = d.x * W, py = d.y * H;
+        x.moveTo(px, py); x.lineTo(px - 2 * k, py + d.l * k);
+      }
+      x.stroke();
+      if (alive && (age < ms || fade > 0)) raf = requestAnimationFrame(tick); else stop();
+    };
+    const stop = () => { alive = false; cancelAnimationFrame(raf); removeEventListener('resize', fit); c.remove(); rainStop = null; dim.classList.remove('on'); };
+    rainStop = stop;
+    raf = requestAnimationFrame(tick);
+    setTimeout(() => dim.classList.remove('on'), ms);
+  }
+  function sadness(ms) {
+    wilters.forEach(f => f.classList.add('wilt'));
+    dim.classList.add('on');
+    if (!calm) rain(ms); else setTimeout(() => dim.classList.remove('on'), 3000);
+  }
+  function cheerUp() {
+    if (rainStop) rainStop();
+    dim.classList.remove('on');
+    wilters.forEach(f => f.classList.remove('wilt'));
+  }
+
+  let lastAnswer = null;
+  onLang = () => refreshDone();
+  function refreshDone() {
+    if (!lastAnswer) return;
+    const { yes, plus } = lastAnswer;
+    $('dt').textContent = yes ? t('dYes') : t('dNo');
+    $('ds').textContent = yes ? (plus ? T[L].sAll : T[L].sYou) : t('sMiss');
+    $('dp').textContent = (ENDPOINT ? '' : t('prev')) + (yes ? t('pYes') : t('pNo'));
+  }
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const err = $('ferr');
+    const mail = form.email.value.trim();
+    form.querySelectorAll('.bad').forEach(el => el.classList.remove('bad'));
+    const fail = (el, msg) => { err.textContent = msg; el.classList.add('bad'); el.scrollIntoView({ block: 'center' }); if (el.focus) el.focus({ preventScroll: true }); };
+    if (!INV) return;
+    const answers = {};
+    INV.p.forEach((p, i) => { const c = form.querySelector(`input[name="p${i}"]:checked`); if (c) answers[p.n] = c.value; });
+    const missing = INV.p.findIndex(p => !answers[p.n]);
+    if (missing >= 0) return fail(form.querySelectorAll('#people .choice')[missing], t('eCome'));
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return fail(form.email, t('eMail'));
+    err.textContent = '';
+    const btn = $('send'); btn.disabled = true; btn.textContent = t('sending');
+    const body = new URLSearchParams({ id: INV.id, code: INV.code, answers: JSON.stringify(answers), email: mail, notes: form.anmerkungen.value.trim(), lang: L });
+    const nYes = Object.values(answers).filter(v => v === 'ja').length;
+    try {
+      if (ENDPOINT) await fetch(ENDPOINT, { method: 'POST', body, mode: 'no-cors' });
+      form.hidden = true;
+      const d = $('done'); d.hidden = false;
+      const yes = nYes > 0;
+      $('bigHeart').toggleAttribute('hidden', !yes);
+      lastAnswer = { yes, plus: nYes > 1 };
+      refreshDone();
+      $('again').hidden = yes;
+      $('cloudBox').innerHTML = '';
+      d.scrollIntoView({ block: 'start' });
+      if (yes) boom({ particleCount: 120, spread: 100, startVelocity: 40, origin: { y: .5 } });
+      else { $('cloudBox').innerHTML = cloudSVG('cloud'); sadness(3500); }
+    } catch (x) {
+      err.textContent = t('eNet');
+    }
+    btn.disabled = false; btn.textContent = t('send');
+  });
+
+  const [yy, mm, dd] = CONTENT.date.split('-').map(Number);
+  const target = new Date(yy, mm - 1, dd, 0, 0, 0);
+  const pad = n => String(n).padStart(2, '0');
+  const tickCD = () => {
+    let s = Math.max(0, Math.floor((target - new Date()) / 1000));
+    const d = Math.floor(s / 86400); s %= 86400;
+    $('cdD').textContent = d; $('cdH').textContent = pad(Math.floor(s / 3600));
+    $('cdM').textContent = pad(Math.floor(s % 3600 / 60)); $('cdS').textContent = pad(s % 60);
+  };
+  tickCD(); setInterval(tickCD, 1000);
+
+  $('again').addEventListener('click', () => {
+    $('done').hidden = true; form.hidden = false;
+    cheerUp();
+    form.scrollIntoView({ block: 'start' });
+  });
+  }
+  applyLang(L);
+  start();
+}
+</script>
+</body>
+</html>
