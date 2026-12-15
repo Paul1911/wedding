@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
 <meta name="robots" content="noindex, nofollow">
 <title>Leonie &amp; Paul</title>
 <meta name="claude:search" content="Entwurf einer persönlichen Hochzeitswebsite, die über einen individuellen Einladungslink öffnet, mit Datum, Ort, Unterkunftsempfehlungen und einem Zu- oder Absage-Formular. Aquarell-Wildblumen auf Creme wie eine gedruckte Save-the-Date-Karte, dazu eine illustrierte Seelandschaft in der Abenddämmerung. Bei einer Zusage regnet es Konfetti, bei einer Absage wird die Seite dunkler, es regnet und die Blumen welken. Mit Countdown bis zum Hochzeitstag. Umschaltbar zwischen Deutsch, Englisch und Schweizerdeutsch per Flagge. Auch: Wedding Website, RSVP-Seite, Hochzeitshomepage.">
@@ -15,10 +16,10 @@
    PICTURE: Blumenecken wie auf der Karte; oben eine Abendszene am See
    COLOUR and TYPE: Creme #f4f1ea, Salbei #6f7a65, Terrakotta #c1604f, Seegrün #17383f; Cormorant Garamond + Sacramento + Figtree
    LAYOUT: Karte als Passwortseite, danach Kopfbild, ruhige Spalte, Formular zwischen Blumen */
-:root{color-scheme:light;--bg:#f4f1ea;--ink:#2c3330;--sage:#6f7a65;--terra:#c1604f;--lake:#17383f;--ivory:#f7f2e6;--line:#ddd7c9;--card:#fffdf8}
+:root{color-scheme:only light;--bg:#f4f1ea;--ink:#2c3330;--sage:#6f7a65;--terra:#c1604f;--lake:#17383f;--ivory:#f7f2e6;--line:#ddd7c9;--card:#fffdf8}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{scroll-padding-top:24px;scroll-behavior:smooth}
+html{scroll-padding-top:70px;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.05;text-wrap:balance;margin:0}
 h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px}
@@ -44,6 +45,9 @@ h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;
 #lang button{width:44px;height:36px;display:grid;place-items:center;border:0;border-radius:999px;background:transparent;cursor:pointer;padding:0;opacity:.55;transition:opacity .2s,background .2s}
 #lang button[aria-pressed=true]{opacity:1;background:#f3e2d9}
 #lang svg{width:26px;height:18px;border-radius:3px;box-shadow:0 0 0 1px #0000001f;display:block}
+#lang.innav{position:static;box-shadow:none;background:transparent;border:0;padding:0;gap:0;flex:none}
+#lang.innav button{width:34px;height:34px}
+#lang.innav svg{width:23px;height:16px}
 </style>
 <div id="lang" role="group" aria-label="Sprache / Language">
   <button type="button" data-l="de" aria-label="Deutsch" title="Deutsch"><svg viewBox="0 0 5 3"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#dd0000"/><rect y="2" width="5" height="1" fill="#ffce00"/></svg></button>
@@ -257,7 +261,7 @@ h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;
   }
   $('enter').addEventListener('click', () => {
     boom({ particleCount: 80, spread: 90, origin: { y: .6 } });
-    setTimeout(() => { gate.hidden = true; }, 350);
+    setTimeout(() => { gate.hidden = true; placeLang(true); }, 350);
   });
   $('gform').addEventListener('submit', e => {
     e.preventDefault();
@@ -266,7 +270,15 @@ h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;
     const b = $('gform'); b.classList.remove('shake'); void b.offsetWidth;
     setTimeout(() => { if (!INV) b.classList.add('shake'); }, 600);
   });
-  addEventListener('hashchange', () => { gate.hidden = false; start(); });
+  function placeLang(inNav) {
+    const lang = $('lang'), nav = document.querySelector('.nav');
+    if (inNav && nav) { nav.appendChild(lang); lang.classList.add('innav'); }
+    else { document.body.insertBefore(lang, document.body.firstChild); lang.classList.remove('innav'); }
+  }
+  addEventListener('hashchange', () => {
+    if (INV && location.hash.slice(1) === INV.code) return;
+    gate.hidden = false; placeLang(false); start();
+  });
 
   /* ---- Alles im verschlüsselten Inhalt ---- */
   function initMain() {
@@ -279,6 +291,11 @@ h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;
 
   /* ---- Auswahl Ja / Nein ---- */
   form = $('rform');
+  document.querySelectorAll('.nav .links a').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+  }));
   form.addEventListener('change', e => {
     if (!/^p\d+$/.test(e.target.name)) return;
     const yes = e.target.value === 'ja';
