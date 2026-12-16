@@ -131,7 +131,8 @@ input{font:inherit;font-size:16px;min-height:46px;padding:10px 16px;border-radiu
         if (x.kid) inv.kids.push(x.person);
         STATUS[key(x.nr, x.person)] = x;
       });
-      INVITES = Object.values(by).sort((a, b) => a.nr - b.nr);
+      const prio = g => g === 'Brautpaar' ? 0 : 1;
+      INVITES = Object.values(by).sort((a, b) => prio(a.group) - prio(b.group) || a.nr - b.nr);
       loaded = true;
       $('status').textContent = 'Stand: ' + new Date().toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
       render();
