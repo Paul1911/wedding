@@ -126,7 +126,7 @@ input{font:inherit;font-size:16px;min-height:46px;padding:10px 16px;border-radiu
       const by = {};
       STATUS = {};
       j.rows.forEach(x => {
-        const inv = by[x.nr] || (by[x.nr] = { nr: x.nr, title: x.title, group: x.group, people: [], kids: [], url: j.base + x.code });
+        const inv = by[x.nr] || (by[x.nr] = { nr: x.nr, title: x.title, group: x.group, start: x.start, people: [], kids: [], url: j.base + x.code });
         inv.people.push(x.person);
         if (x.kid) inv.kids.push(x.person);
         STATUS[key(x.nr, x.person)] = x;
@@ -170,7 +170,7 @@ input{font:inherit;font-size:16px;min-height:46px;padding:10px 16px;border-radiu
       : mode === 'offen'
         ? `<div class="acts"><button class="btn" type="button" data-a="rem" data-nr="${inv.nr}">Erinnerung kopieren</button><a class="btn ghost" href="https://wa.me/?text=${encodeURIComponent(reminder(inv))}" target="_blank" rel="noopener">WhatsApp</a></div>`
         : '';
-    return `<article class="inv"><div class="top"><h2>${inv.nr}. ${esc(inv.title)}</h2><span class="grp">${esc(inv.group)}</span></div>
+    return `<article class="inv"><div class="top"><h2>${inv.nr}. ${esc(inv.title)}</h2><span class="grp">${esc(inv.group)} · ${({ de: 'Deutsch', en: 'Englisch', ch: 'Schweizerdeutsch' })[inv.start] || 'Deutsch'}</span></div>
       <div class="ppl">${pills}</div>${meta ? `<div class="meta">${meta}</div>` : ''}${acts}</article>`;
   }
 
@@ -203,10 +203,11 @@ input{font:inherit;font-size:16px;min-height:46px;padding:10px 16px;border-radiu
           <label class="chk"><input type="checkbox" name="kid" value="1"> Kind</label></div>
           <label>Einladung<select name="nr" id="addnr"><option value="new">Neue Einladung</option>${opts}</select></label>
           <div id="newinv" class="row2"><label>Titel der Einladung<input name="title" maxlength="60" placeholder="z. B. Anna & Tom"></label>
-          <label>Gruppe<select name="group"><option>Freunde</option><option>Familie</option></select></label></div>
+          <label>Gruppe<select name="group"><option>Freunde</option><option>Familie</option><option>Dienstleister</option></select></label>
+          <label>Sprache beim Öffnen<select name="start"><option value="de">Deutsch</option><option value="en">Englisch</option><option value="ch">Schweizerdeutsch</option></select></label></div>
           <button class="btn" type="submit" id="addbtn">Hinzufügen</button>
           <p class="note">Neue Einladungen bekommen automatisch einen eigenen Link (Reiter „Links“). Kommt jemand zu einer bestehenden Einladung dazu, sieht die Einladung die Person beim nächsten Öffnen mit.</p>
-        </form>` + search + INVITES.filter(match).map(inv => `<article class="inv"><div class="top"><h2>${inv.nr}. ${esc(inv.title)}</h2><span class="grp">${esc(inv.group)}</span></div>
+        </form>` + search + INVITES.filter(match).map(inv => `<article class="inv"><div class="top"><h2>${inv.nr}. ${esc(inv.title)}</h2><span class="grp">${esc(inv.group)} · ${({ de: 'Deutsch', en: 'Englisch', ch: 'Schweizerdeutsch' })[inv.start] || 'Deutsch'}</span></div>
           <div class="ppl">${inv.people.map(n => `<span class="pill">${esc(n)}${inv.kids.includes(n) ? ' (Kind)' : ''} <button type="button" class="x" data-rm="${esc(n)}" data-nr="${inv.nr}" aria-label="${esc(n)} entfernen">×</button></span>`).join('')}</div></article>`).join('');
     } else if (tab === 'links') {
       html = search + '<p class="note">„Nachricht kopieren“ kopiert einen kurzen Einladungstext mit Link für WhatsApp oder Mail.</p>' + INVITES.filter(match).map(i => card(i, 'links')).join('');
@@ -254,10 +255,10 @@ input{font:inherit;font-size:16px;min-height:46px;padding:10px 16px;border-radiu
 
   $('csv').addEventListener('click', () => {
     const cell = v => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-    const rows = [['Nr', 'Einladung', 'Gruppe', 'Person', 'Kind', 'Antwort', 'Zuletzt', 'E-Mail', 'Anmerkungen', 'Sprache', 'Link']];
+    const rows = [['Nr', 'Einladung', 'Gruppe', 'Person', 'Kind', 'Antwort', 'Zuletzt', 'E-Mail', 'Anmerkungen', 'Sprache', 'Startsprache', 'Link']];
     INVITES.forEach(inv => inv.people.forEach(n => {
       const s = STATUS[key(inv.nr, n)] || {};
-      rows.push([inv.nr, inv.title, inv.group, n, inv.kids.includes(n) ? 'ja' : '', s.answer || 'offen', fmt(s.time), s.email, s.notes, s.lang, inv.url]);
+      rows.push([inv.nr, inv.title, inv.group, n, inv.kids.includes(n) ? 'ja' : '', s.answer || 'offen', fmt(s.time), s.email, s.notes, s.lang, inv.start || 'de', inv.url]);
     }));
     const blob = new Blob(['﻿' + rows.map(r => r.map(cell).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');

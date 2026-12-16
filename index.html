@@ -172,14 +172,14 @@ h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;
   let FORM = 'ihr', INV = null, CONTENT = null, form = null, onLang = null;
   const t = k => T[L][k + '_' + FORM] ?? T[L][k] ?? T.de[k + '_' + FORM] ?? T.de[k];
   function applyLang(l) {
-    L = l; langStore.set(l);
+    L = l;
     document.documentElement.lang = l === 'en' ? 'en' : l === 'ch' ? 'gsw' : 'de';
     document.querySelectorAll('[data-t]').forEach(el => { el.innerHTML = t(el.dataset.t); });
     document.querySelectorAll('[data-tp]').forEach(el => { el.placeholder = t(el.dataset.tp); });
     document.querySelectorAll('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
     renderInvite(); if (onLang) onLang();
   }
-  document.querySelectorAll('#lang button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.l)));
+  document.querySelectorAll('#lang button').forEach(b => b.addEventListener('click', () => { langStore.set(b.dataset.l); applyLang(b.dataset.l); }));
 
   /* ---- Persönliche Einladung ---- */
   /* Adresse des Google-Apps-Script steht oben in ENDPOINT. */
@@ -255,6 +255,7 @@ h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;
     }
     if (INV) {
       FORM = INV.t;
+      if (!langStore.get() && T[INV.lang]) L = INV.lang;
       $('nocode').hidden = true; $('greet').hidden = false; $('gerr').textContent = '';
       applyLang(L);
       prefill();
