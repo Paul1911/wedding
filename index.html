@@ -391,7 +391,7 @@ h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;
     const nYes = Object.values(answers).filter(v => v === 'ja').length;
     try {
       if (ENDPOINT) await fetch(ENDPOINT, { method: 'POST', body, mode: 'no-cors' });
-      form.hidden = true;
+      form.hidden = true; document.querySelector('#rsvp .lead').hidden = true;
       const d = $('done'); d.hidden = false;
       const yes = nYes > 0;
       $('bigHeart').toggleAttribute('hidden', !yes);
@@ -421,7 +421,7 @@ h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;
   tickCD(); setInterval(tickCD, 1000);
 
   $('again').addEventListener('click', () => {
-    $('done').hidden = true; form.hidden = false;
+    $('done').hidden = true; form.hidden = false; document.querySelector('#rsvp .lead').hidden = false;
     cheerUp();
     form.scrollIntoView({ block: 'start' });
   });
