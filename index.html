@@ -93,12 +93,7 @@ h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;
       <button class="btn" type="button" id="enter" data-t="enter">Zur Einladung</button>
     </div>
     <div id="nocode" hidden>
-      <p class="gnote" data-t="gNote">Bitte öffne die Seite über den persönlichen Link aus unserer Nachricht.</p>
-      <form id="gform" autocomplete="off">
-        <label for="pw" style="position:absolute;left:-9999px" data-t="codeP">Einladungscode</label>
-        <input id="pw" type="text" placeholder="Einladungscode" data-tp="codeP" autocapitalize="none" spellcheck="false">
-        <button class="btn" type="submit" data-t="go">Weiter</button>
-      </form>
+      <p class="gnote" id="gnote" data-t="gNote">Eure persönliche Einladung öffnet Ihr über den Link aus unserer Nachricht. Link verloren? Schreibt uns einfach kurz.</p>
     </div>
     <div class="err" id="gerr" role="alert"></div>
   </div>
@@ -142,7 +137,8 @@ h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;
       "gBig_ihr": "Schön<span class=\"script\">dass Ihr</span>da seid",
       "enter": "Zur Einladung",
       "codeP": "Einladungscode",
-      "gNote": "Bitte öffne die Seite über den persönlichen Link aus unserer Nachricht – oder gib hier deinen Code ein."
+      "gNote": "Eure persönliche Einladung öffnet Ihr über den Link aus unserer Nachricht. Link verloren? Schreibt uns einfach kurz.",
+      "gBad": "Dieser Link funktioniert leider nicht. Schaut nochmal in unsere Nachricht oder schreibt uns kurz."
     },
     "en": {
       "loading": "Loading your invitation …",
@@ -154,7 +150,8 @@ h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;
       "gBig_ihr": "Welcome<span class=\"script\">to our</span>wedding",
       "enter": "Open invitation",
       "codeP": "Invitation code",
-      "gNote": "Please open this page via the personal link in our message – or enter your code here."
+      "gNote": "You can open your personal invitation via the link in our message. Lost the link? Just drop us a quick message.",
+      "gBad": "Sorry, this link doesn’t work. Please check our message again or drop us a quick note."
     },
     "ch": {
       "loading": "Iiladig wird glade …",
@@ -166,7 +163,8 @@ h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;
       "gBig_ihr": "Schön<span class=\"script\">dass ihr</span>da sind",
       "enter": "Zur Iiladig",
       "codeP": "Iiladigscode",
-      "gNote": "Bitte mach d’Siite über de persönlichi Link us eusere Nachricht uf – oder gib da din Code ii."
+      "gNote": "Eui persönlichi Iiladig gönd ihr über de Link us eusere Nachricht uf. Link verlore? Schriibed eus eifach churz.",
+      "gBad": "Dä Link funktioniert leider nöd. Lueged nomal i eusi Nachricht oder schriibed eus churz."
     }
   };
   const langStore = { get(){ try { return localStorage.getItem('lp-lang') } catch(e){ return null } }, set(v){ try { localStorage.setItem('lp-lang', v) } catch(e){} } };
@@ -263,19 +261,12 @@ h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;
       prefill();
     } else {
       $('greet').hidden = true; $('nocode').hidden = false;
-      if (c) $('gerr').textContent = t('pwErr');
+      const n = $('gnote'); n.dataset.t = c ? 'gBad' : 'gNote'; n.innerHTML = t(n.dataset.t);
     }
   }
   $('enter').addEventListener('click', () => {
     boom({ particleCount: 80, spread: 90, origin: { y: .6 } });
     setTimeout(() => { gate.hidden = true; placeLang(true); }, 350);
-  });
-  $('gform').addEventListener('submit', e => {
-    e.preventDefault();
-    const v = $('pw').value.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
-    if (location.hash.slice(1) === v) start(); else location.hash = v;
-    const b = $('gform'); b.classList.remove('shake'); void b.offsetWidth;
-    setTimeout(() => { if (!INV) b.classList.add('shake'); }, 600);
   });
   function placeLang(inNav) {
     const lang = $('lang'), nav = document.querySelector('.nav');
