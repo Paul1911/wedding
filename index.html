@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="color-scheme" content="light only">
 <meta name="robots" content="noindex, nofollow">
 <title>Leonie &amp; Paul</title>
@@ -236,7 +239,6 @@ h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;
     const j = PREFILL;
     if (!j || !INV || !form) return;
     INV.p.forEach((p, i) => { const v = j.answers[p.n]; const el = v && document.querySelector(`#people input[name="p${i}"][value="${v}"]`); if (el) el.checked = true; });
-    if (j.email && !form.email.value) form.email.value = j.email;
     if (j.notes && !form.anmerkungen.value) form.anmerkungen.value = j.notes;
   }
   async function start() {
@@ -376,7 +378,6 @@ h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const err = $('ferr');
-    const mail = form.email.value.trim();
     form.querySelectorAll('.bad').forEach(el => el.classList.remove('bad'));
     const fail = (el, msg) => { err.textContent = msg; el.classList.add('bad'); el.scrollIntoView({ block: 'center' }); if (el.focus) el.focus({ preventScroll: true }); };
     if (!INV) return;
@@ -384,10 +385,9 @@ h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;
     INV.p.forEach((p, i) => { const c = form.querySelector(`input[name="p${i}"]:checked`); if (c) answers[p.n] = c.value; });
     const missing = INV.p.findIndex(p => !answers[p.n]);
     if (missing >= 0) return fail(form.querySelectorAll('#people .choice')[missing], t('eCome'));
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return fail(form.email, t('eMail'));
     err.textContent = '';
     const btn = $('send'); btn.disabled = true; btn.textContent = t('sending');
-    const body = new URLSearchParams({ code: INV.code, answers: JSON.stringify(answers), email: mail, notes: form.anmerkungen.value.trim(), lang: L });
+    const body = new URLSearchParams({ code: INV.code, answers: JSON.stringify(answers), email: '', notes: form.anmerkungen.value.trim(), lang: L });
     const nYes = Object.values(answers).filter(v => v === 'ja').length;
     try {
       if (ENDPOINT) await fetch(ENDPOINT, { method: 'POST', body, mode: 'no-cors' });
