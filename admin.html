@@ -6,24 +6,23 @@
 <meta name="color-scheme" content="light only">
 <meta name="robots" content="noindex, nofollow">
 <title>Übersicht Einladungen</title>
-<meta name="claude:search" content="Passwortgeschützte Übersicht aller persönlichen Einladungslinks einer Hochzeitswebsite. Nach dem Passwort erscheint eine Liste der Einladungen mit Namen, Link und Kopier-Buttons für Link und Nachricht. Creme-Hintergrund mit Terrakotta-Akzenten.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: ruhiges Arbeitswerkzeug im Stil der Einladung
-   IDEA: eine Gästeliste wie eine Kartei
-   PICTURE: die Liste selbst
+   IDEA: eine Gästekartei mit Reitern
+   PICTURE: die Zahlen und Listen selbst
    COLOUR and TYPE: Creme, Salbei, Terrakotta; Cormorant Garamond + Figtree
-   LAYOUT: eine Spalte, oben Kennzahlen und Suche */
-:root{color-scheme:only light;--bg:#f4f1ea;--ink:#2c3330;--sage:#6f7a65;--terra:#c1604f;--line:#ddd7c9;--card:#fffdf8}
+   LAYOUT: eine Spalte, Reiter oben, Export rechts */
+:root{color-scheme:only light;--bg:#f4f1ea;--ink:#2c3330;--sage:#6f7a65;--terra:#c1604f;--line:#ddd7c9;--card:#fffdf8;--yes:#5d7d55;--no:#b5533f;--open:#9a8f78}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
 h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;margin:0;line-height:1.1}
-.wrap{max-width:820px;margin:0 auto;padding:clamp(24px,5vw,56px) max(5vw,16px)}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(24px,5vw,56px) max(5vw,16px)}
 h1{color:var(--terra);font-size:clamp(34px,6vw,48px);text-transform:uppercase;letter-spacing:.06em}
 .sub{color:var(--sage);text-transform:uppercase;letter-spacing:.24em;font-family:"Cormorant Garamond",Georgia,serif;font-size:18px}
-.btn{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--terra);color:#fff;cursor:pointer}
+.btn{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--terra);color:#fff;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
 .btn.ghost{background:transparent;color:var(--terra);border:1px solid var(--terra)}
 input{font:inherit;font-size:16px;min-height:46px;padding:10px 16px;border-radius:999px;border:1px solid #cfc7b4;background:#fffefb;color:var(--ink)}
 :focus-visible{outline:3px solid var(--terra);outline-offset:2px}
@@ -47,83 +46,187 @@ input{font:inherit;font-size:16px;min-height:46px;padding:10px 16px;border-radiu
 </div>
 
 <style>
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0}
-.stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
-.stats b{display:block;white-space:nowrap;font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(26px,7vw,36px);color:var(--terra);font-weight:500;line-height:1}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.status{font-size:14px;color:#6b716b;margin-top:6px}
+.status.warn{color:var(--terra)}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin:22px 0 18px;border-bottom:1px solid var(--line)}
+.tabs button{flex:none;font:inherit;font-weight:600;font-size:15px;background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;min-height:44px;color:#6b716b;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--terra);border-bottom-color:var(--terra)}
+.tabs b{font-weight:600;font-size:12px;margin-left:6px;padding:1px 7px;border-radius:999px;background:#ece6da;color:#555}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.stats b{display:block;white-space:nowrap;font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(30px,7vw,42px);font-weight:500;line-height:1}
 .stats span{font-size:13px;color:var(--sage)}
-.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.bar{display:flex;height:14px;border-radius:999px;overflow:hidden;margin:18px 0 6px;background:var(--line)}
+.bar i{display:block;height:100%}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#555}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--c)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .tools input{flex:1 1 220px}
-.note{font-size:14px;color:#6b716b;margin:0 0 16px}
-.inv{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px;display:grid;gap:8px}
+.note{font-size:14px;color:#6b716b;margin:0 0 14px}
+.inv{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;display:grid;gap:8px}
 .inv .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
-.inv h2{font-size:24px;font-weight:600}
+.inv h2{font-size:23px;font-weight:600}
 .inv .grp{font-size:13px;color:var(--sage)}
-.inv .who{color:#555}
+.ppl{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:14px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:#fff}
+.pill.ja{border-color:var(--yes);color:var(--yes)}
+.pill.nein{border-color:var(--no);color:var(--no);text-decoration:line-through}
+.pill.offen{color:#6b716b;border-style:dashed}
+.meta{font-size:14px;color:#555}
+.meta q{font-style:italic}
 .inv code{font-size:14px;background:#f3ece1;padding:4px 8px;border-radius:8px;overflow-wrap:anywhere}
-.inv .acts{display:flex;gap:8px;flex-wrap:wrap}
-.inv .acts a{display:inline-flex;align-items:center;text-decoration:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 </style>
 <main id="app" class="wrap" hidden>
-  <div class="sub">Leonie &amp; Paul</div>
-  <h1>Einladungen</h1>
-  <div class="stats"><div><b id="sInv">–</b><span>Einladungen</span></div><div><b id="sPpl">–</b><span>Personen</span></div><div><b id="sFam">–</b><span>Familie / Freunde</span></div></div>
-  <div class="tools"><input id="q" type="search" placeholder="Name suchen" aria-label="Name suchen"></div>
-  <p class="note">Zu- und Absagen stehen im Google Sheet „Status“. „Nachricht kopieren“ kopiert einen kurzen Text mit Link, den ihr in WhatsApp oder eine Mail einfügen könnt.</p>
-  <div id="list"></div>
+  <div class="head">
+    <div><div class="sub">Leonie &amp; Paul</div><h1>Einladungen</h1><div class="status" id="status"></div></div>
+    <div class="acts"><button class="btn ghost" type="button" id="reload">Aktualisieren</button><button class="btn" type="button" id="csv">Export (Excel/CSV)</button></div>
+  </div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <section id="view"></section>
 </main>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 {
   const $ = id => document.getElementById(id);
-  const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  let DATA = [];
-  const msg = inv => (inv.people.length === 1
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let INVITES = [], ENDPOINT = '', TOKEN = '', STATUS = {}, loaded = false, tab = 'overview', query = '';
+  const key = (nr, n) => nr + '|' + n;
+  const ans = (nr, n) => (STATUS[key(nr, n)] || {}).answer || 'offen';
+  const fmt = iso => { if (!iso) return ''; const d = new Date(iso); return d.toLocaleDateString('de-CH') + ' ' + d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }); };
+  const names = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1] : a[0];
+  const invite = inv => (inv.people.length === 1
     ? `Hallo ${inv.people[0]}! Hier ist deine persönliche Einladung zu unserer Hochzeit – wir würden uns riesig freuen, wenn du dabei bist: ${inv.url}`
-    : `Hallo ${inv.people.join(', ').replace(/, ([^,]*)$/, ' und $1')}! Hier ist Eure persönliche Einladung zu unserer Hochzeit – wir würden uns riesig freuen, wenn Ihr dabei seid: ${inv.url}`) + '\nLiebe Grüsse, Leonie & Paul';
+    : `Hallo ${names(inv.people)}! Hier ist Eure persönliche Einladung zu unserer Hochzeit – wir würden uns riesig freuen, wenn Ihr dabei seid: ${inv.url}`) + '\nLiebe Grüsse, Leonie & Paul';
+  const reminder = inv => (inv.people.length === 1
+    ? `Hallo ${inv.people[0]}! Kleine Erinnerung: Magst du uns über deinen Link noch Bescheid geben, ob du zu unserer Hochzeit kommst? ${inv.url}`
+    : `Hallo ${names(inv.people)}! Kleine Erinnerung: Mögt Ihr uns über Euren Link noch Bescheid geben, ob Ihr zu unserer Hochzeit kommt? ${inv.url}`) + '\nLiebe Grüsse, Leonie & Paul';
+
   function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 1600); }
-  async function copy(text, what) {
-    try { await navigator.clipboard.writeText(text); toast(what + ' kopiert'); }
-    catch (e) { prompt('Kopieren:', text); }
+  async function copy(text, what) { try { await navigator.clipboard.writeText(text); toast(what + ' kopiert'); } catch (e) { prompt('Kopieren:', text); } }
+
+  async function loadStatus() {
+    if (!ENDPOINT) { $('status').textContent = 'Antworten sind noch nicht verbunden – das Google Sheet fehlt noch.'; $('status').className = 'status warn'; return; }
+    $('status').textContent = 'Lade Antworten …'; $('status').className = 'status';
+    try {
+      const r = await fetch(ENDPOINT + '?admin=' + encodeURIComponent(TOKEN));
+      const j = await r.json();
+      if (!j.ok) throw new Error('denied');
+      STATUS = {};
+      j.rows.forEach(x => { STATUS[key(x.nr, x.person)] = x; });
+      loaded = true;
+      $('status').textContent = 'Stand: ' + new Date().toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
+    } catch (e) {
+      $('status').textContent = 'Antworten konnten nicht geladen werden. Bitte später nochmal „Aktualisieren“.'; $('status').className = 'status warn';
+    }
+    render();
   }
+
+  function counts() {
+    const c = { ja: 0, nein: 0, offen: 0, kidsJa: 0, invOpen: 0, invDone: 0 };
+    INVITES.forEach(inv => {
+      let open = 0;
+      inv.people.forEach(n => { const a = ans(inv.nr, n); c[a]++; if (a === 'offen') open++; if (a === 'ja' && inv.kids.includes(n)) c.kidsJa++; });
+      open ? c.invOpen++ : c.invDone++;
+    });
+    return c;
+  }
+  const invState = inv => {
+    const a = inv.people.map(n => ans(inv.nr, n));
+    return a.includes('offen') ? 'offen' : a.includes('ja') ? 'ja' : 'nein';
+  };
+
+  function card(inv, mode) {
+    const s = STATUS[key(inv.nr, inv.people[0])] || {};
+    const last = inv.people.map(n => STATUS[key(inv.nr, n)]).filter(Boolean).sort((a, b) => (b.time || '').localeCompare(a.time || ''))[0] || {};
+    const pills = inv.people.map(n => `<span class="pill ${ans(inv.nr, n)}">${esc(n)}${inv.kids.includes(n) ? ' (Kind)' : ''}</span>`).join('');
+    const meta = [last.time ? 'Antwort vom ' + fmt(last.time) : '', last.email ? esc(last.email) : '', last.notes ? `<q>${esc(last.notes)}</q>` : ''].filter(Boolean).join(' · ');
+    const acts = mode === 'links'
+      ? `<code>${esc(inv.url)}</code><div class="acts"><button class="btn" type="button" data-a="link" data-nr="${inv.nr}">Link kopieren</button><button class="btn ghost" type="button" data-a="msg" data-nr="${inv.nr}">Nachricht kopieren</button><a class="btn ghost" href="https://wa.me/?text=${encodeURIComponent(invite(inv))}" target="_blank" rel="noopener">WhatsApp</a><a class="btn ghost" href="${esc(inv.url)}" target="_blank" rel="noopener">Ansehen</a></div>`
+      : mode === 'offen'
+        ? `<div class="acts"><button class="btn" type="button" data-a="rem" data-nr="${inv.nr}">Erinnerung kopieren</button><a class="btn ghost" href="https://wa.me/?text=${encodeURIComponent(reminder(inv))}" target="_blank" rel="noopener">WhatsApp</a></div>`
+        : '';
+    return `<article class="inv"><div class="top"><h2>${inv.nr}. ${esc(inv.title)}</h2><span class="grp">${esc(inv.group)}</span></div>
+      <div class="ppl">${pills}</div>${meta ? `<div class="meta">${meta}</div>` : ''}${acts}</article>`;
+  }
+
   function render() {
-    const q = $('q').value.trim().toLowerCase();
-    const rows = DATA.filter(i => !q || (i.title + ' ' + i.people.join(' ')).toLowerCase().includes(q));
-    $('list').innerHTML = rows.map(i => `<article class="inv">
-      <div class="top"><h2>${i.nr}. ${esc(i.title)}</h2><span class="grp">${esc(i.group)} · ${i.people.length} ${i.people.length === 1 ? 'Person' : 'Personen'}</span></div>
-      <div class="who">${esc(i.people.join(', '))}</div>
-      <code>${esc(i.url)}</code>
-      <div class="acts">
-        <button class="btn" type="button" data-a="link" data-nr="${i.nr}">Link kopieren</button>
-        <button class="btn ghost" type="button" data-a="msg" data-nr="${i.nr}">Nachricht kopieren</button>
-        <a class="btn ghost" href="https://wa.me/?text=${encodeURIComponent(msg(i))}" target="_blank" rel="noopener">WhatsApp</a>
-        <a class="btn ghost" href="${esc(i.url)}" target="_blank" rel="noopener">Ansehen</a>
-      </div></article>`).join('') || '<p class="note">Keine Treffer.</p>';
+    const c = counts(), total = c.ja + c.nein + c.offen;
+    const tabs = [['overview', 'Überblick', ''], ['offen', 'Offen', c.invOpen], ['ja', 'Zugesagt', c.ja], ['nein', 'Abgesagt', c.nein], ['links', 'Links', INVITES.length]];
+    $('tabs').innerHTML = tabs.map(([id, label, n]) => `<button role="tab" type="button" data-tab="${id}" aria-selected="${tab === id}">${label}${n !== '' ? `<b>${n}</b>` : ''}</button>`).join('');
+    const q = query.toLowerCase();
+    const match = inv => !q || (inv.title + ' ' + inv.people.join(' ')).toLowerCase().includes(q);
+    const search = `<div class="tools"><input id="q" type="search" placeholder="Name suchen" aria-label="Name suchen" value="${esc(query)}"></div>`;
+    let html = '';
+    if (tab === 'overview') {
+      const pct = n => total ? (n / total * 100) + '%' : '0';
+      html = `<div class="stats">
+          <div><b style="color:var(--yes)">${c.ja}</b><span>Zusagen (Personen)</span></div>
+          <div><b style="color:var(--no)">${c.nein}</b><span>Absagen</span></div>
+          <div><b style="color:var(--open)">${c.offen}</b><span>noch offen</span></div>
+          <div><b>${c.ja - c.kidsJa} / ${c.kidsJa}</b><span>Erwachsene / Kinder zugesagt</span></div>
+          <div><b>${c.invDone} / ${INVITES.length}</b><span>Einladungen beantwortet</span></div>
+        </div>
+        <div class="bar" aria-hidden="true"><i style="width:${pct(c.ja)};background:var(--yes)"></i><i style="width:${pct(c.nein)};background:var(--no)"></i><i style="width:${pct(c.offen)};background:var(--line)"></i></div>
+        <div class="legend"><span style="--c:var(--yes)">Zugesagt</span><span style="--c:var(--no)">Abgesagt</span><span style="--c:#cfc7b4">Offen</span></div>
+        ${loaded ? '' : '<p class="note" style="margin-top:16px">Solange keine Antworten geladen sind, zählt alles als „offen“.</p>'}`;
+    } else if (tab === 'links') {
+      html = search + '<p class="note">„Nachricht kopieren“ kopiert einen kurzen Einladungstext mit Link für WhatsApp oder Mail.</p>' + INVITES.filter(match).map(i => card(i, 'links')).join('');
+    } else {
+      const list = INVITES.filter(match).filter(inv => tab === 'offen' ? invState(inv) === 'offen' || inv.people.some(n => ans(inv.nr, n) === 'offen') : inv.people.some(n => ans(inv.nr, n) === tab));
+      const note = tab === 'offen' ? '<p class="note">Einladungen, bei denen noch mindestens eine Person fehlt.</p>' : '';
+      html = search + note + (list.map(i => card(i, tab)).join('') || '<p class="note">Niemand in dieser Liste.</p>');
+    }
+    $('view').innerHTML = html;
+    const qi = $('q');
+    if (qi) qi.addEventListener('input', () => { query = qi.value; const pos = qi.selectionStart; render(); const n = $('q'); n.focus(); n.setSelectionRange(pos, pos); });
   }
-  $('list').addEventListener('click', e => {
+
+  $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; render(); } });
+  $('view').addEventListener('click', e => {
     const b = e.target.closest('button[data-a]'); if (!b) return;
-    const inv = DATA.find(i => i.nr === +b.dataset.nr);
-    b.dataset.a === 'link' ? copy(inv.url, 'Link') : copy(msg(inv), 'Nachricht');
+    const inv = INVITES.find(i => i.nr === +b.dataset.nr);
+    if (b.dataset.a === 'link') copy(inv.url, 'Link');
+    else if (b.dataset.a === 'msg') copy(invite(inv), 'Nachricht');
+    else copy(reminder(inv), 'Erinnerung');
   });
-  $('q').addEventListener('input', render);
+  $('reload').addEventListener('click', loadStatus);
+
+  $('csv').addEventListener('click', () => {
+    const cell = v => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const rows = [['Nr', 'Einladung', 'Gruppe', 'Person', 'Kind', 'Antwort', 'Zuletzt', 'E-Mail', 'Anmerkungen', 'Sprache', 'Link']];
+    INVITES.forEach(inv => inv.people.forEach(n => {
+      const s = STATUS[key(inv.nr, n)] || {};
+      rows.push([inv.nr, inv.title, inv.group, n, inv.kids.includes(n) ? 'ja' : '', s.answer || 'offen', fmt(s.time), s.email, s.notes, s.lang, inv.url]);
+    }));
+    const blob = new Blob(['﻿' + rows.map(r => r.map(cell).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'Hochzeit-Antworten-' + new Date().toLocaleDateString('sv-SE') + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+
   const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const hex = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
   $('lf').addEventListener('submit', async e => {
     e.preventDefault();
     $('go').disabled = true; $('go').textContent = 'Prüfe …'; $('err').textContent = '';
     try {
+      const pw = $('pw').value;
       const j = await (await fetch('admin.json', { cache: 'no-store' })).json();
-      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode($('pw').value), 'PBKDF2', false, ['deriveKey']);
-      const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(j.s), iterations: j.i, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+      const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(j.s), iterations: j.i, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
       const raw = b64(j.d);
-      DATA = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(0, 12) }, key, raw.slice(12))));
+      const data = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(0, 12) }, k, raw.slice(12))));
+      INVITES = data.invites; ENDPOINT = data.endpoint || '';
+      TOKEN = await hex('lp-admin|' + pw);
       $('lock').hidden = true; $('app').hidden = false;
-      $('sInv').textContent = DATA.length;
-      $('sPpl').textContent = DATA.reduce((n, i) => n + i.people.length, 0);
-      const fam = DATA.filter(i => i.group === 'Familie');
-      $('sFam').textContent = fam.reduce((n, i) => n + i.people.length, 0) + ' / ' + DATA.filter(i => i.group !== 'Familie').reduce((n, i) => n + i.people.length, 0);
-      render();
+      render(); loadStatus();
     } catch (x) {
       $('err').textContent = 'Das Passwort stimmt nicht.';
     }
