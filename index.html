@@ -84,6 +84,7 @@ h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;
     <p class="big" data-t="gBig">Schön<span class="script">dass Ihr</span>da seid</p>
     <div class="heart"><i></i><svg width="22" height="20" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20S2 13.5 2 7.2A5 5 0 0 1 12 5a5 5 0 0 1 10 2.2C22 13.5 12 20 12 20Z"/></svg><i></i></div>
     <div class="date" id="gDate"></div>
+    <p class="gnote" id="gload" data-t="loading">Einladung wird geladen …</p>
     <div id="greet" hidden>
       <p class="names" id="names"></p>
       <button class="btn" type="button" id="enter" data-t="enter">Zur Einladung</button>
@@ -129,6 +130,7 @@ h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;
   /* ---- Sprachen ---- */
   const T = {
     "de": {
+      "loading": "Einladung wird geladen …",
       "gBig": "Schön<span class=\"script\">dass Ihr</span>da seid",
       "pw": "Passwort",
       "go": "Weiter",
@@ -140,6 +142,7 @@ h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;
       "gNote": "Bitte öffne die Seite über den persönlichen Link aus unserer Nachricht – oder gib hier deinen Code ein."
     },
     "en": {
+      "loading": "Loading your invitation …",
       "gBig": "Welcome<span class=\"script\">to our</span>wedding",
       "pw": "Password",
       "go": "Continue",
@@ -151,6 +154,7 @@ h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;
       "gNote": "Please open this page via the personal link in our message – or enter your code here."
     },
     "ch": {
+      "loading": "Iiladig wird glade …",
       "gBig": "Schön<span class=\"script\">dass ihr</span>da sind",
       "pw": "Passwort",
       "go": "Wiiter",
@@ -194,14 +198,14 @@ h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;
       return r.ok ? await openBox(unb64(INV.k), (await r.json()).d) : null;
     } catch (x) { return null; }
   }
+  let PREFILL = null;
   async function loadInvite(c) {
-    if (!/^[a-z0-9]{6,20}$/.test(c)) return null;
+    if (!/^[a-z0-9]{6,20}$/.test(c) || !ENDPOINT) return null;
     try {
-      const id = (await sha('lp-id|' + c)).slice(0, 16);
-      const r = await fetch('e/' + id + '.json', { cache: 'no-store' });
-      if (!r.ok) return null;
-      const inv = await openBox(await crypto.subtle.digest('SHA-256', enc('lp-key|' + c)), (await r.json()).d);
-      return Object.assign(inv, { id, code: c });
+      const j = await (await fetch(ENDPOINT + '?code=' + encodeURIComponent(c))).json();
+      if (!j.ok) return null;
+      PREFILL = j;
+      return Object.assign(j.invite, { code: c });
     } catch (x) { return null; }
   }
   const esc = v => String(v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -228,20 +232,18 @@ h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;
       <label><input type="radio" name="p${i}" value="nein"> <span>${single ? t('no') : t('noS')}</span></label></div></div>`).join('');
     Object.entries(keep).forEach(([n, v]) => { const el = box.querySelector(`input[name="${n}"][value="${v}"]`); if (el) el.checked = true; });
   }
-  async function prefill() {
-    if (!ENDPOINT || !INV) return;
-    try {
-      const r = await fetch(ENDPOINT + '?id=' + INV.id + '&code=' + INV.code);
-      const j = await r.json();
-      if (!j.ok) return;
-      INV.p.forEach((p, i) => { const v = j.answers[p.n]; const el = v && document.querySelector(`#people input[name="p${i}"][value="${v}"]`); if (el) el.checked = true; });
-      if (j.email && !form.email.value) form.email.value = j.email;
-      if (j.notes && !form.anmerkungen.value) form.anmerkungen.value = j.notes;
-    } catch (x) {}
+  function prefill() {
+    const j = PREFILL;
+    if (!j || !INV || !form) return;
+    INV.p.forEach((p, i) => { const v = j.answers[p.n]; const el = v && document.querySelector(`#people input[name="p${i}"][value="${v}"]`); if (el) el.checked = true; });
+    if (j.email && !form.email.value) form.email.value = j.email;
+    if (j.notes && !form.anmerkungen.value) form.anmerkungen.value = j.notes;
   }
   async function start() {
     const c = decodeURIComponent(location.hash.slice(1)).trim().toLowerCase();
+    $('gload').hidden = !c;
     INV = c ? await loadInvite(c) : null;
+    $('gload').hidden = true;
     if (INV && !CONTENT) {
       CONTENT = await loadContent();
       if (CONTENT) {
@@ -384,7 +386,7 @@ h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return fail(form.email, t('eMail'));
     err.textContent = '';
     const btn = $('send'); btn.disabled = true; btn.textContent = t('sending');
-    const body = new URLSearchParams({ id: INV.id, code: INV.code, answers: JSON.stringify(answers), email: mail, notes: form.anmerkungen.value.trim(), lang: L });
+    const body = new URLSearchParams({ code: INV.code, answers: JSON.stringify(answers), email: mail, notes: form.anmerkungen.value.trim(), lang: L });
     const nYes = Object.values(answers).filter(v => v === 'ja').length;
     try {
       if (ENDPOINT) await fetch(ENDPOINT, { method: 'POST', body, mode: 'no-cors' });
