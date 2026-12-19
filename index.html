@@ -212,6 +212,7 @@ h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;
   const esc = v => String(v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   function salutation() {
     if (!INV) return '';
+    if (INV.a) return /[,!]$/.test(INV.a) ? INV.a : INV.a + ',';
     const ps = INV.p;
     if (L === 'en') {
       const n = ps.map(p => p.n);
