@@ -176,4 +176,4 @@ def test_namen_werden_nicht_als_code_ausgefuehrt(admin, tab):
 @pytest.mark.parametrize("tab", ["overview", "links", "manage"])
 def test_nichts_ragt_seitlich_raus(admin, tab, breite):
     pg = admin(tab, width=breite)
-    assert pg.evaluate("document.documentElement.scrollWidth") <= breite
+    assert pg.evaluate("document.documentElement.scrollWidth") <= breite + 1  # WebKit rundet auf
