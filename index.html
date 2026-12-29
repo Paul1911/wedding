@@ -167,7 +167,9 @@ h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;
       "gBad": "Dä Link funktioniert leider nöd. Lueged nomal i eusi Nachricht oder schriibed eus churz."
     }
   };
-  const langStore = { get(){ try { return localStorage.getItem('lp-lang') } catch(e){ return null } }, set(v){ try { localStorage.setItem('lp-lang', v) } catch(e){} } };
+  /* Eine per Flagge gewählte Sprache gilt nur für die Einladung, auf der sie gewählt wurde. */
+  const hashCode = () => { try { return decodeURIComponent(location.hash.slice(1)).trim().toLowerCase(); } catch (e) { return ''; } };
+  const langStore = { get(){ try { return localStorage.getItem('lp-lang-' + hashCode()) } catch(e){ return null } }, set(v){ try { localStorage.setItem('lp-lang-' + hashCode(), v) } catch(e){} } };
   let L = langStore.get();
   if (!T[L]) L = /^de-CH/i.test(navigator.language) ? 'ch' : /^de/i.test(navigator.language) ? 'de' : (navigator.language ? 'en' : 'de');
   let FORM = 'ihr', INV = null, CONTENT = null, form = null, onLang = null;
@@ -241,7 +243,7 @@ h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;
     if (j.notes && !form.anmerkungen.value) form.anmerkungen.value = j.notes;
   }
   async function start() {
-    const c = decodeURIComponent(location.hash.slice(1)).trim().toLowerCase();
+    const c = hashCode();
     $('gload').hidden = !c;
     INV = c ? await loadInvite(c) : null;
     $('gload').hidden = true;
@@ -256,7 +258,8 @@ h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;
     }
     if (INV) {
       FORM = INV.t;
-      if (!langStore.get() && T[INV.lang]) L = INV.lang;
+      const own = langStore.get();
+      L = T[own] ? own : T[INV.lang] ? INV.lang : 'de';
       $('nocode').hidden = true; $('greet').hidden = false; $('gerr').textContent = '';
       applyLang(L);
       prefill();
@@ -276,7 +279,7 @@ h2{font-size:clamp(34px,5.4vw,48px);color:var(--terra);text-transform:uppercase;
   }
   addEventListener('hashchange', () => {
     if (INV && location.hash.slice(1) === INV.code) return;
-    gate.hidden = false; placeLang(false); start();
+    location.reload(); /* andere Einladung: ganz neu laden, damit nichts von der vorherigen stehen bleibt */
   });
 
   /* ---- Alles im verschlüsselten Inhalt ---- */

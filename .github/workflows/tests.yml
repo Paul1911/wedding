@@ -1,0 +1,30 @@
+name: Tests
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r tests/requirements.txt
+      - run: playwright install --with-deps chromium webkit
+      - run: pytest
+        env:
+          BROWSERS: chromium,webkit
+          SITE_KEY: ${{ secrets.SITE_KEY }}
+  live:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r tests/requirements.txt
+      - run: pytest -m live

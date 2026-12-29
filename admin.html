@@ -86,6 +86,11 @@ input{font:inherit;font-size:16px;min-height:46px;padding:10px 16px;border-radiu
 .addf .chk{display:flex;align-items:center;gap:8px;min-height:44px}
 .addf .chk input{width:20px;height:20px;accent-color:var(--terra)}
 .pill .x{border:0;background:none;color:var(--terra);font:inherit;font-weight:700;cursor:pointer;padding:0 0 0 4px;min-height:24px}
+.sent{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;font-size:15px;cursor:pointer}
+.sent input{flex:none;width:24px;height:24px;min-height:0;padding:0;margin:0;accent-color:var(--yes);cursor:pointer}
+.sent small{font-weight:400;font-size:13px;color:#6b716b}
+.sent:has(input:disabled){opacity:.55;cursor:default}
+.inv.done{border-color:var(--yes)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 </style>
@@ -107,6 +112,9 @@ input{font:inherit;font-size:16px;min-height:46px;padding:10px 16px;border-radiu
   let INVITES = [], TOKEN = '', STATUS = {}, loaded = false, tab = 'overview', query = '';
   const key = (nr, n) => nr + '|' + n;
   let confirmRm = '';
+  // Häkchen „Weitergeleitet“: { Code: Zeitpunkt }, null = (noch) nicht verfügbar
+  let SENT = null, sentNote = 'Häkchen werden geladen …';
+  const codeOf = inv => inv.url.split('#').pop();
   const ans = (nr, n) => (STATUS[key(nr, n)] || {}).answer || 'offen';
   const fmt = iso => { if (!iso) return ''; const d = new Date(iso); return d.toLocaleDateString('de-CH') + ' ' + d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }); };
   const names = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1] : a[0];
@@ -138,11 +146,34 @@ input{font:inherit;font-size:16px;min-height:46px;padding:10px 16px;border-radiu
       loaded = true;
       $('status').textContent = 'Stand: ' + new Date().toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
       render();
+      loadSent();
       return true;
     } catch (e) {
       $('status').textContent = 'Daten konnten nicht geladen werden. Bitte gleich nochmal „Aktualisieren“.'; $('status').className = 'status warn';
       return null;
     }
+  }
+  async function sentApi(params) {
+    const j = await (await fetch(ENDPOINT + '?' + new URLSearchParams(Object.assign({ admin: TOKEN, haken: '1' }, params)))).json();
+    if (j.ok && !j.haken) throw new Error('setup');
+    if (!j.ok) throw new Error('save');
+    return j.haken;
+  }
+  async function loadSent() {
+    try { SENT = await sentApi({}); }
+    catch (e) { SENT = null; sentNote = e.message === 'setup' ? 'Die Häkchen brauchen noch das Script-Update im Google Sheet.' : 'Häkchen konnten nicht geladen werden. Bitte „Aktualisieren“.'; }
+    showSent();
+  }
+  // aktualisiert nur die Häkchen, damit Suche und Formulare nicht neu aufgebaut werden
+  function showSent() {
+    const el = $('sentnote');
+    if (el) el.textContent = SENT ? `${INVITES.filter(i => SENT[codeOf(i)]).length} von ${INVITES.length} Einladungen weitergeleitet` : sentNote;
+    document.querySelectorAll('input[data-sent]').forEach(box => {
+      const at = SENT && SENT[box.dataset.sent];
+      box.checked = !!at; box.disabled = !SENT;
+      box.closest('.inv').classList.toggle('done', !!at);
+      box.parentNode.querySelector('small').textContent = at ? 'am ' + new Date(at).toLocaleDateString('de-CH') : '';
+    });
   }
   async function adminPost(data) {
     await fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(Object.assign({ admin: TOKEN }, data)) });
@@ -169,7 +200,7 @@ input{font:inherit;font-size:16px;min-height:46px;padding:10px 16px;border-radiu
     const pills = inv.people.map(n => `<span class="pill ${ans(inv.nr, n)}">${esc(n)}${inv.kids.includes(n) ? ' (Kind)' : ''}</span>`).join('');
     const meta = [last.time ? 'Antwort vom ' + fmt(last.time) : '', last.email ? esc(last.email) : '', last.notes ? `<q>${esc(last.notes)}</q>` : ''].filter(Boolean).join(' · ');
     const acts = mode === 'links'
-      ? `<code>${esc(inv.url)}</code><div class="acts"><button class="btn" type="button" data-a="link" data-nr="${inv.nr}">Link kopieren</button><button class="btn ghost" type="button" data-a="msg" data-nr="${inv.nr}">Nachricht kopieren</button><a class="btn ghost" href="https://wa.me/?text=${encodeURIComponent(invite(inv))}" target="_blank" rel="noopener">WhatsApp</a><a class="btn ghost" href="${esc(inv.url)}" target="_blank" rel="noopener">Ansehen</a></div>`
+      ? `<label class="sent"><input type="checkbox" data-sent="${esc(codeOf(inv))}" aria-label="${esc(inv.title)}: weitergeleitet"><span>Weitergeleitet</span><small></small></label><code>${esc(inv.url)}</code><div class="acts"><button class="btn" type="button" data-a="link" data-nr="${inv.nr}">Link kopieren</button><button class="btn ghost" type="button" data-a="msg" data-nr="${inv.nr}">Nachricht kopieren</button><a class="btn ghost" href="https://wa.me/?text=${encodeURIComponent(invite(inv))}" target="_blank" rel="noopener">WhatsApp</a><a class="btn ghost" href="${esc(inv.url)}" target="_blank" rel="noopener">Ansehen</a></div>`
       : mode === 'offen'
         ? `<div class="acts"><button class="btn" type="button" data-a="rem" data-nr="${inv.nr}">Erinnerung kopieren</button><a class="btn ghost" href="https://wa.me/?text=${encodeURIComponent(reminder(inv))}" target="_blank" rel="noopener">WhatsApp</a></div>`
         : '';
@@ -213,13 +244,14 @@ input{font:inherit;font-size:16px;min-height:46px;padding:10px 16px;border-radiu
         </form>` + search + INVITES.filter(match).map(inv => `<article class="inv"><div class="top"><h2>${inv.nr}. ${esc(inv.title)}</h2><span class="grp">${esc(inv.group)} · ${({ de: 'Deutsch', en: 'Englisch', ch: 'Schweizerdeutsch' })[inv.start] || 'Deutsch'}</span></div>
           <div class="ppl">${inv.people.map(n => `<span class="pill">${esc(n)}${inv.kids.includes(n) ? ' (Kind)' : ''} <button type="button" class="x" data-rm="${esc(n)}" data-nr="${inv.nr}" aria-label="${esc(n)} entfernen">×</button></span>`).join('')}</div></article>`).join('');
     } else if (tab === 'links') {
-      html = search + '<p class="note">„Nachricht kopieren“ kopiert einen kurzen Einladungstext mit Link für WhatsApp oder Mail.</p>' + INVITES.filter(match).map(i => card(i, 'links')).join('');
+      html = search + '<p class="note">„Nachricht kopieren“ kopiert einen kurzen Einladungstext mit Link für WhatsApp oder Mail. Häkchen setzen, sobald die Einladung weitergeleitet ist – ihr seht beide denselben Stand.</p><p class="note" id="sentnote" role="status" style="font-weight:600"></p>' + INVITES.filter(match).map(i => card(i, 'links')).join('');
     } else {
       const list = INVITES.filter(match).filter(inv => tab === 'offen' ? invState(inv) === 'offen' || inv.people.some(n => ans(inv.nr, n) === 'offen') : inv.people.some(n => ans(inv.nr, n) === tab));
       const note = tab === 'offen' ? '<p class="note">Einladungen, bei denen noch mindestens eine Person fehlt.</p>' : '';
       html = search + note + (list.map(i => card(i, tab)).join('') || '<p class="note">Niemand in dieser Liste.</p>');
     }
     $('view').innerHTML = html;
+    if (tab === 'links') showSent();
     const af = $('addf');
     if (af) {
       const sync = () => { $('newinv').hidden = $('addnr').value !== 'new'; };
@@ -254,14 +286,22 @@ input{font:inherit;font-size:16px;min-height:46px;padding:10px 16px;border-radiu
     else if (b.dataset.a === 'msg') copy(invite(inv), 'Nachricht');
     else copy(reminder(inv), 'Erinnerung');
   });
+  $('view').addEventListener('change', async e => {
+    const box = e.target.closest('input[data-sent]'); if (!box) return;
+    const on = box.checked;
+    box.disabled = true;
+    try { SENT = await sentApi({ code: box.dataset.sent, an: on ? '1' : '0' }); toast(on ? 'Als weitergeleitet markiert' : 'Häkchen entfernt'); }
+    catch (err) { toast('Nicht gespeichert – bitte nochmal versuchen'); }
+    showSent();
+  });
   $('reload').addEventListener('click', loadStatus);
 
   $('csv').addEventListener('click', () => {
     const cell = v => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-    const rows = [['Nr', 'Einladung', 'Gruppe', 'Person', 'Kind', 'Antwort', 'Zuletzt', 'E-Mail', 'Anmerkungen', 'Sprache', 'Startsprache', 'Link']];
+    const rows = [['Nr', 'Einladung', 'Gruppe', 'Person', 'Kind', 'Antwort', 'Zuletzt', 'E-Mail', 'Anmerkungen', 'Sprache', 'Startsprache', 'Link', 'Weitergeleitet']];
     INVITES.forEach(inv => inv.people.forEach(n => {
       const s = STATUS[key(inv.nr, n)] || {};
-      rows.push([inv.nr, inv.title, inv.group, n, inv.kids.includes(n) ? 'ja' : '', s.answer || 'offen', fmt(s.time), s.email, s.notes, s.lang, inv.start || 'de', inv.url]);
+      rows.push([inv.nr, inv.title, inv.group, n, inv.kids.includes(n) ? 'ja' : '', s.answer || 'offen', fmt(s.time), s.email, s.notes, s.lang, inv.start || 'de', inv.url, SENT ? fmt(SENT[codeOf(inv)]) : '']);
     }));
     const blob = new Blob(['﻿' + rows.map(r => r.map(cell).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
